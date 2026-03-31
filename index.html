@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bilişim Teknolojileri Çalışma Soruları</title>
+    <style>
+        /* Karanlık Tema ve Temel Ayarlar */
+        body {
+            background-color: #121212;
+            color: #f5f5f5;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        h1 {
+            color: #e5b3b3; /* Toz Pembe */
+            text-align: center;
+            margin-bottom: 30px;
+            font-weight: 300;
+            letter-spacing: 2px;
+        }
+
+        /* Üst Kontrol Butonları */
+        .controls {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 30px;
+            position: sticky;
+            top: 20px;
+            z-index: 100;
+        }
+
+        .controls button {
+            background: rgba(229, 179, 179, 0.2);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(229, 179, 179, 0.4);
+            color: #e5b3b3;
+            padding: 10px 20px;
+            font-size: 16px;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        .controls button:hover {
+            background: rgba(229, 179, 179, 0.4);
+            transform: translateY(-2px);
+        }
+
+        /* Sıvı Cam (Glassmorphism) Pop-up Panelleri */
+        .container {
+            width: 100%;
+            max-width: 800px;
+        }
+
+        .glass-panel {
+            background: rgba(229, 179, 179, 0.05);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            border: 1px solid rgba(229, 179, 179, 0.15);
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.2);
+            transition: transform 0.3s ease;
+        }
+        
+        .glass-panel:hover {
+            border-color: rgba(229, 179, 179, 0.3);
+        }
+
+        .section-title {
+            color: #e5b3b3;
+            border-bottom: 1px solid rgba(229, 179, 179, 0.2);
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+            font-weight: normal;
+        }
+
+        /* Soru ve Buton Stilleri */
+        p {
+            line-height: 1.6;
+            margin-top: 0;
+        }
+
+        .toggle-btn {
+            background: linear-gradient(135deg, #dca5a5, #b87b7b);
+            border: none;
+            padding: 8px 16px;
+            color: #121212;
+            font-weight: bold;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: 0.3s;
+            margin-top: 10px;
+        }
+
+        .toggle-btn:hover {
+            opacity: 0.9;
+            transform: scale(1.02);
+        }
+
+        /* Klasik Soru Cevapları (Alt Bölme) */
+        .answer-classic {
+            display: none;
+            margin-top: 15px;
+            padding: 12px;
+            background: rgba(0, 0, 0, 0.2);
+            border-left: 3px solid #e5b3b3;
+            border-radius: 0 8px 8px 0;
+            color: #e5b3b3;
+            font-size: 0.95em;
+        }
+
+        /* Doğru/Yanlış Satır Düzeni */
+        .tf-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px dashed rgba(229, 179, 179, 0.1);
+        }
+        .tf-item:last-child { border-bottom: none; }
+        
+        .tf-text { flex-grow: 1; padding-right: 15px; }
+        
+        .tf-controls {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            min-width: 120px;
+            justify-content: flex-end;
+        }
+        
+        .tf-controls .toggle-btn { margin-top: 0; padding: 6px 12px; }
+
+        .answer-inline {
+            display: none;
+            color: #e5b3b3;
+            font-weight: bold;
+            font-size: 1.1em;
+            width: 20px;
+            text-align: center;
+        }
+
+        /* Çoktan Seçmeli Düzeni */
+        .options {
+            margin: 15px 0;
+            padding-left: 15px;
+            color: #ccc;
+            line-height: 1.8;
+        }
+        
+        .mc-controls {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .mc-controls .toggle-btn { margin-top: 0; }
+
+        /* Ortak Animasyon Sınıfı */
+        .visible {
+            display: block !important;
+            animation: fadeIn 0.4s ease-in-out;
+        }
+        
+        span.visible {
+            display: inline-block !important;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+
+    <h1>Bilişim Teknolojileri - Çalışma Notları</h1>
+
+    <div class="controls">
+        <button id="showAllBtn">Tüm Cevapları Göster</button>
+        <button id="hideAllBtn">Tüm Cevapları Gizle</button>
+    </div>
+
+    <div class="container">
+        
+        <h2 class="section-title">Klasik Sorular</h2>
+        
+        <div class="glass-panel">
+            <p><strong>1.</strong> İşletim sistemi nedir? Masaüstü ve mobil işletim sisteminde hangi işletim sistemlerini kullanıyorsunuz? Neden?</p>
+            <button class="toggle-btn" onclick="toggleAnswer(this)">Cevabı Gör</button>
+            <div class="answer-classic answer-item">Donanım ile kullanıcı arasındaki köprüdür. (Kişisel tercihler: Masaüstünde oyun/uyumluluk için Windows, mobilde kullanım kolaylığı için Android veya iOS tercih edilebilir.)</div>
+        </div>
+
+        <div class="glass-panel">
+            <p><strong>2.</strong> İşletim sistemi kurmadan önce yapılan bios ve post ayarlarını birer cümleyle açıklayınız.</p>
+            <button class="toggle-btn" onclick="toggleAnswer(this)">Cevabı Gör</button>
+            <div class="answer-classic answer-item">BIOS, bilgisayarın donanımını başlatan temel sistemdir. POST ise bilgisayar açıldığında donanımların sağlamlığını test eden işlemdir.</div>
+        </div>
+
+        <div class="glass-panel">
+            <p><strong>3.</strong> Açık kaynak kodlu işletim sisteminin özelliklerini yazarak olumlu ve olumsuz gördüğünüz üç özelliğini yazınız.</p>
+            <button class="toggle-btn" onclick="toggleAnswer(this)">Cevabı Gör</button>
+            <div class="answer-classic answer-item">Kodları herkese açıktır. Olumlu: Ücretsizdir, güvenlidir, özelleştirilebilir. Olumsuz: Profesyonel destek zordur, bazı popüler oyunlar/programlar çalışmayabilir, alışması zaman alabilir.</div>
+        </div>
+
+        <div class="glass-panel">
+            <p><strong>4.</strong> Bir bilgisayara işletim sistemi yüklemek isteyen bir kullanıcıya nelere göre işletim sistemi önerirsiniz. 3 adet öneride bulununuz.</p>
+            <button class="toggle-btn" onclick="toggleAnswer(this)">Cevabı Gör</button>
+            <div class="answer-classic answer-item">Bilgisayarın donanım kapasitesine (RAM, İşlemci) ve kullanıcının amacına göre önerilir. 1- Standart ofis/oyun: Windows. 2- Güvenlik ve yazılım: Linux tabanlı (Ubuntu/Kali). 3- Grafik/Tasarım (Apple cihazı varsa): macOS.</div>
+        </div>
+
+        <h2 class="section-title">Doğru / Yanlış Soruları</h2>
+        <div class="glass-panel">
+            
+            <div class="tf-item">
+                <div class="tf-text">1. Sanal bellek tekniği, sistemin sahip olduğu fiziksel bellekten daha fazla belleğe sahip olduğu donanım tekniğidir.</div>
+                <div class="tf-controls">
+                    <button class="toggle-btn" onclick="toggleAnswer(this)">Göster</button>
+                    <span class="answer-inline answer-item">Y</span>
+                </div>
+            </div>
+
+            <div class="tf-item">
+                <div class="tf-text">2. İşletim sistemleri, diğer yazılımların çalışabileceği bir platform görevini üstlenir.</div>
+                <div class="tf-controls">
+                    <button class="toggle-btn" onclick="toggleAnswer(this)">Göster</button>
+                    <span class="answer-inline answer-item">D</span>
+                </div>
+            </div>
+
+            <div class="tf-item">
+                <div class="tf-text">3. Bilgisayar açma düğmesine basıldığı anda ilk çalışan işletim sistemi BIOS'tur.</div>
+                <div class="tf-controls">
+                    <button class="toggle-btn" onclick="toggleAnswer(this)">Göster</button>
+                    <span class="answer-inline answer-item">D</span>
+                </div>
+            </div>
+
+            <div class="tf-item">
+                <div class="tf-text">4. UEFI BIOS'larda "mouse" kullanımına izin verilmez.</div>
+                <div class="tf-controls">
+                    <button class="toggle-btn" onclick="toggleAnswer(this)">Göster</button>
+                    <span class="answer-inline answer-item">Y</span>
+                </div>
+            </div>
+
+            <div class="tf-item">
+                <div class="tf-text">5. İşletim sistemi yüklemek için mutlaka bir flaş sürücüye ihtiyaç duyarız.</div>
+                <div class="tf-controls">
+                    <button class="toggle-btn" onclick="toggleAnswer(this)">Göster</button>
+                    <span class="answer-inline answer-item">Y</span>
+                </div>
+            </div>
+
+            <div class="tf-item">
+                <div class="tf-text">6. Ofis programı işletim sisteminin çalışması için gerekli bir yazılımdır.</div>
+                <div class="tf-controls">
+                    <button class="toggle-btn" onclick="toggleAnswer(this)">Göster</button>
+                    <span class="answer-inline answer-item">Y</span>
+                </div>
+            </div>
+
+            <div class="tf-item">
+                <div class="tf-text">7. Pardus, TÜBİTAK tarafından geliştirilmekte olan yerli işletim sistemimizdir.</div>
+                <div class="tf-controls">
+                    <button class="toggle-btn" onclick="toggleAnswer(this)">Göster</button>
+                    <span class="answer-inline answer-item">D</span>
+                </div>
+            </div>
+
+            <div class="tf-item">
+                <div class="tf-text">8. Kapalı kaynak kodlu işletim sistemine sahip olmak için işletim sisteminin orijinal lisansına gerek yoktur.</div>
+                <div class="tf-controls">
+                    <button class="toggle-btn" onclick="toggleAnswer(this)">Göster</button>
+                    <span class="answer-inline answer-item">Y</span>
+                </div>
+            </div>
+
+            <div class="tf-item">
+                <div class="tf-text">9. Kapalı kaynak işletim sistemlerinde kullanıcı hesabına şifre vermek zorunludur.</div>
+                <div class="tf-controls">
+                    <button class="toggle-btn" onclick="toggleAnswer(this)">Göster</button>
+                    <span class="answer-inline answer-item">Y</span>
+                </div>
+            </div>
+
+            <div class="tf-item">
+                <div class="tf-text">10. Antivirüs yazılımları, internet üzerinde yer alan web sitelerini görüntülemeye olanak sağlayan yazılımlardır.</div>
+                <div class="tf-controls">
+                    <button class="toggle-btn" onclick="toggleAnswer(this)">Göster</button>
+                    <span class="answer-inline answer-item">Y</span>
+                </div>
+            </div>
+
+        </div>
+
+        <h2 class="section-title">Çoktan Seçmeli Sorular</h2>
+        
+        <div class="glass-panel">
+            <p><strong>1.</strong> Aşağıdakilerden hangisi bir bilgisayar sistemini oluşturan bileşenlerden değildir?</p>
+            <div class="options">
+                A) Donanım<br>B) İşletim sistemi<br>C) Ofis uygulamaları<br>D) Uygulama programları<br>E) Kullanıcılar
+            </div>
+            <div class="mc-controls">
+                <button class="toggle-btn" onclick="toggleAnswer(this)">Cevabı Gör</button>
+                <span class="answer-inline answer-item">C</span>
+            </div>
+        </div>
+
+        <div class="glass-panel">
+            <p><strong>2.</strong> Dosyaların yükleneceği klasöre / sürücüye ne ad verilir?</p>
+            <div class="options">
+                A) Kaynak klasör / sürücü<br>B) Hedef klasör / sürücü<br>C) USB sürücü<br>D) C sürücüsü<br>E) Flash bellek
+            </div>
+            <div class="mc-controls">
+                <button class="toggle-btn" onclick="toggleAnswer(this)">Cevabı Gör</button>
+                <span class="answer-inline answer-item">B</span>
+            </div>
+        </div>
+
+        <div class="glass-panel">
+            <p><strong>3.</strong> Bilgisayar başlatıldığında donanım bileşenlerinin test edildiği işleme ne ad verilir?</p>
+            <div class="options">
+                A) BIOS<br>B) Önyükleme<br>C) POST<br>D) Sürücü<br>E) CMOS
+            </div>
+            <div class="mc-controls">
+                <button class="toggle-btn" onclick="toggleAnswer(this)">Cevabı Gör</button>
+                <span class="answer-inline answer-item">C</span>
+            </div>
+        </div>
+
+        <div class="glass-panel">
+            <p><strong>4.</strong> Aşağıdakilerden hangisi bir uygulama yazılımı değildir?</p>
+            <div class="options">
+                A) Microsoft Word<br>B) Pardus<br>C) Paint<br>D) Google Chrome<br>E) Not Defteri
+            </div>
+            <div class="mc-controls">
+                <button class="toggle-btn" onclick="toggleAnswer(this)">Cevabı Gör</button>
+                <span class="answer-inline answer-item">B</span>
+            </div>
+        </div>
+
+        <div class="glass-panel">
+            <p><strong>5.</strong> Pardus işletim sistemindeki uygulama yükleme merkezinin adı aşağıdakilerden hangisidir?</p>
+            <div class="options">
+                A) Pardus Mağaza<br>B) Pardus App Store<br>C) Pardus Play<br>D) Microsoft Store<br>E) Sanal Mağaza
+            </div>
+            <div class="mc-controls">
+                <button class="toggle-btn" onclick="toggleAnswer(this)">Cevabı Gör</button>
+                <span class="answer-inline answer-item">A</span>
+            </div>
+        </div>
+
+        <div class="glass-panel">
+            <p><strong>6.</strong> ISO kavramını en iyi açıklayan ifade aşağıdakilerden hangisidir?</p>
+            <div class="options">
+                A) İşletim sistemi kurulum dosyasıdır.<br>B) Sıkıştırılmış bir dosya türüdür.<br>C) CD veya DVD'nin içerisindeki tüm dosyaların kalıbı olan dosya türüdür.<br>D) USB belleklerde taşınabilir bir dosya türüdür.<br>E) Genellikle işletim sistemleri ve oyunlar tarafından kullanılan bir dosya türüdür.
+            </div>
+            <div class="mc-controls">
+                <button class="toggle-btn" onclick="toggleAnswer(this)">Cevabı Gör</button>
+                <span class="answer-inline answer-item">C</span>
+            </div>
+        </div>
+
+        <div class="glass-panel">
+            <p><strong>7.</strong> Apple marka bir telefon için kullanılması gereken işletim sistemi aşağıdakilerden hangisidir?</p>
+            <div class="options">
+                A) iOS<br>B) macOS<br>C) Android<br>D) Windows<br>E) Pardus
+            </div>
+            <div class="mc-controls">
+                <button class="toggle-btn" onclick="toggleAnswer(this)">Cevabı Gör</button>
+                <span class="answer-inline answer-item">A</span>
+            </div>
+        </div>
+
+        <div class="glass-panel">
+            <p><strong>8.</strong> HP marka bir masaüstü bilgisayara kuramayacağınız işletim sistemi aşağıdakilerden hangisidir?</p>
+            <div class="options">
+                A) Windows 8<br>B) macOS<br>C) Linux<br>D) Windows 11<br>E) Pardus
+            </div>
+            <div class="mc-controls">
+                <button class="toggle-btn" onclick="toggleAnswer(this)">Cevabı Gör</button>
+                <span class="answer-inline answer-item">B</span>
+            </div>
+        </div>
+
+        <div class="glass-panel">
+            <p><strong>9.</strong> Aşağıdakilerden hangisi kapalı kaynak işletim sisteminde kullanılan hesap türlerinden biri değildir?</p>
+            <div class="options">
+                A) Yönetici<br>B) Denetleyici<br>C) Standart<br>D) Çocuk<br>E) Misafir
+            </div>
+            <div class="mc-controls">
+                <button class="toggle-btn" onclick="toggleAnswer(this)">Cevabı Gör</button>
+                <span class="answer-inline answer-item">B</span>
+            </div>
+        </div>
+
+        <div class="glass-panel">
+            <p><strong>10.</strong> Aşağıdakilerden hangisi kapalı kaynak işletim sisteminde kullanıcı oluşturmak için kullanılır?</p>
+            <div class="options">
+                A) ping<br>B) tracert<br>C) useradd<br>D) net user<br>E) adduser
+            </div>
+            <div class="mc-controls">
+                <button class="toggle-btn" onclick="toggleAnswer(this)">Cevabı Gör</button>
+                <span class="answer-inline answer-item">D</span>
+            </div>
+        </div>
+
+        <div class="glass-panel">
+            <p><strong>11.</strong> Aşağıdakilerden hangisi açık kaynak işletim sisteminde kullanılan hesap türlerinden biridir?</p>
+            <div class="options">
+                A) Yönetici<br>B) Denetleyici<br>C) Standart<br>D) Root<br>E) Misafir
+            </div>
+            <div class="mc-controls">
+                <button class="toggle-btn" onclick="toggleAnswer(this)">Cevabı Gör</button>
+                <span class="answer-inline answer-item">D</span>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // Tekil butonları açıp kapatma fonksiyonu
+        function toggleAnswer(button) {
+            const answerEl = button.nextElementSibling;
+            
+            if (answerEl.classList.contains('visible')) {
+                answerEl.classList.remove('visible');
+                // Buton yazısını eski haline getir
+                if(button.innerText === 'Gizle') button.innerText = 'Göster';
+                else if(button.innerText === 'Cevabı Gizle') button.innerText = 'Cevabı Gör';
+            } else {
+                answerEl.classList.add('visible');
+                // Buton yazısını gizleye çevir
+                if(button.innerText === 'Göster') button.innerText = 'Gizle';
+                else if(button.innerText === 'Cevabı Gör') button.innerText = 'Cevabı Gizle';
+            }
+        }
+
+        // Tüm cevapları teker teker (staggered) açma
+        document.getElementById('showAllBtn').addEventListener('click', () => {
+            const allAnswers = document.querySelectorAll('.answer-item');
+            let delay = 0;
+            
+            allAnswers.forEach((ans) => {
+                if (!ans.classList.contains('visible')) {
+                    setTimeout(() => {
+                        ans.classList.add('visible');
+                        const btn = ans.previousElementSibling;
+                        if(btn.innerText === 'Göster') btn.innerText = 'Gizle';
+                        else if(btn.innerText === 'Cevabı Gör') btn.innerText = 'Cevabı Gizle';
+                    }, delay);
+                    delay += 100; // Her cevap 100ms arayla açılacak
+                }
+            });
+        });
+
+        // Tüm cevapları gizleme
+        document.getElementById('hideAllBtn').addEventListener('click', () => {
+            const allAnswers = document.querySelectorAll('.answer-item');
+            allAnswers.forEach((ans) => {
+                ans.classList.remove('visible');
+                const btn = ans.previousElementSibling;
+                // Buton metinlerini sıfırla
+                if (btn.closest('.tf-item')) {
+                    btn.innerText = 'Göster';
+                } else {
+                    btn.innerText = 'Cevabı Gör';
+                }
+            });
+        });
+    </script>
+</body>
+</html>
